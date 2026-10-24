@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fra værksted til imperium</title>
+  <link rel="stylesheet" href="style.css?v=676aaf9d">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <header id="topbar">
+    <div class="brand">🏭 <span id="company-title"></span></div>
+    <div class="stat money" title="Dine penge">💰 <b id="money"></b></div>
+    <div class="stat" title="Dag">📅 Dag <b id="day"></b><div class="daybar"><div id="daybar"></div></div></div>
+    <div class="stat" title="Omdømme: hvor glade kunderne er for dig">⭐ <b id="rep"></b></div>
+  </header>
+
+  <div id="goal"></div>
+  <div id="crosshair"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="carry"></div>
+  <div id="toasts"></div>
+
+  <div id="menu" class="hidden">
+    <div class="menu-box">
+      <div id="menu-head"></div>
+      <div id="menu-body"></div>
+    </div>
+  </div>
+
+  <div id="screen"><div id="screen-box"></div></div>
+  <div id="modal" class="hidden"></div>
+
+  <!-- Almindelige scripts (ikke moduler), så spillet kan åbnes direkte fra filen uden en server -->
+  <script src="vendor/three.min.js?v=a13f10ad"></script>
+  <script src="js/config.js?v=348aa785"></script>
+  <script src="js/state.js?v=4eb566cd"></script>
+  <script src="js/production.js?v=ed25130f"></script>
+  <script src="js/market.js?v=91bb1827"></script>
+  <script src="js/customers.js?v=84f68174"></script>
+  <script src="js/research.js?v=e35052cd"></script>
+  <script src="js/staff.js?v=9acf40d5"></script>
+  <script src="js/economy.js?v=9f3a0835"></script>
+  <script src="js/goals.js?v=6fcf66c4"></script>
+  <script src="js/events.js?v=fc2c775e"></script>
+  <script src="js/3d/models.js?v=13bfc28d"></script>
+  <script src="js/3d/sound.js?v=1fe48454"></script>
+  <script src="js/3d/world.js?v=2df94062"></script>
+  <script src="js/3d/stations.js?v=a1f7030c"></script>
+  <script src="js/3d/people.js?v=ba689614"></script>
+  <script src="js/3d/player.js?v=c52b0f12"></script>
+  <script src="js/ui.js?v=b7c17dd4"></script>
+  <script src="js/main.js?v=70597350"></script>
+</body>
+</html>
