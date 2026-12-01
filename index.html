@@ -2,9 +2,9 @@
 <html lang="da">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Fra værksted til imperium</title>
-  <link rel="stylesheet" href="style.css?v=676aaf9d">
+  <link rel="stylesheet" href="style.css?v=7b998a9f">
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -22,6 +22,15 @@
   <div id="carry"></div>
   <div id="toasts"></div>
 
+  <!-- Styring på iPad (se js/touch.js) -->
+  <div id="touch">
+    <div id="touch-zone"></div>
+    <div id="stick"><div id="stick-knob"></div></div>
+    <button id="touch-pause" class="grey">⏸️</button>
+    <button id="touch-r" class="blue hidden">➕</button>
+    <button id="touch-e" class="green">✋</button>
+  </div>
+
   <div id="menu" class="hidden">
     <div class="menu-box">
       <div id="menu-head"></div>
@@ -34,7 +43,7 @@
 
   <!-- Almindelige scripts (ikke moduler), så spillet kan åbnes direkte fra filen uden en server -->
   <script src="vendor/three.min.js?v=a13f10ad"></script>
-  <script src="js/config.js?v=348aa785"></script>
+  <script src="js/config.js?v=655b399a"></script>
   <script src="js/state.js?v=4eb566cd"></script>
   <script src="js/production.js?v=ed25130f"></script>
   <script src="js/market.js?v=91bb1827"></script>
@@ -49,8 +58,9 @@
   <script src="js/3d/world.js?v=2df94062"></script>
   <script src="js/3d/stations.js?v=a1f7030c"></script>
   <script src="js/3d/people.js?v=ba689614"></script>
-  <script src="js/3d/player.js?v=c52b0f12"></script>
-  <script src="js/ui.js?v=b7c17dd4"></script>
+  <script src="js/3d/player.js?v=c6feca4b"></script>
+  <script src="js/touch.js?v=6a0a80bc"></script>
+  <script src="js/ui.js?v=0738cb89"></script>
   <script src="js/main.js?v=70597350"></script>
 </body>
 </html>

@@ -27,6 +27,8 @@ Spil, der er gemt i browseren, hører til den adresse, man spiller på. Skal spi
 | R | Køb mere / mere om maskinen |
 | Esc | Pause |
 
+**På iPad:** Sæt venstre tommelfinger på skærmen, og træk for at gå (trækker man helt ud, løber man). Træk med højre finger for at kigge rundt. ✋ er E, ➕ er R, og ⏸️ er pause.
+
 1. Tag træ 🪵 på lageret, og læg det i snittebænken 🔪.
 2. Bænken laver træsværd ⚔️. Tag dem ud, og stil dem på en hylde i butikken.
 3. Kunderne kommer selv ind fra gaden og køber.

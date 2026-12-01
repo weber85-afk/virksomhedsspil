@@ -19,6 +19,12 @@ const CONFIG = {
     reach: 3.5,             // Hvor langt væk man kan bruge ting med E
     mouseSensitivity: 0.0022,
   },
+  // --- Styring på iPad og andre skærme man trykker på ---
+  touch: {
+    lookSpeed: 0.006,       // Hvor hurtigt man kigger rundt, når man trækker med fingeren
+    stickSize: 60,          // Hvor langt joysticket kan trækkes (i pixels)
+    runAt: 0.9,             // Trækker man joysticket næsten helt ud, løber man
+  },
   carry: { max: 10, trolleyMax: 25 },   // Hvor mange ting man kan bære (25 med trækvogn)
 
   // --- Varer ---

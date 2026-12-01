@@ -1,4 +1,5 @@
 // Dig: gå med WASD (eller piletasterne), kig med musen, brug ting med E og R.
+// På en iPad går man med joysticket og kigger ved at trække med fingeren (se js/touch.js).
 // Man ser gennem sine egne øjne, ligesom i Andejagt.
 
 (function () {
@@ -8,6 +9,10 @@
   let mouseDX = 0;
   let mouseDY = 0;
   let dragging = false;
+  // Fra iPad-styringen: joysticket (-1 til 1) og hvor meget man har kigget med fingeren
+  const stick = { x: 0, y: 0 };
+  let lookX = 0;
+  let lookY = 0;
 
   addEventListener('keydown', (e) => {
     if (!down.has(e.code)) pressed.add(e.code);
@@ -83,12 +88,30 @@
       down.clear();
       pressed.clear();
       mouseDX = mouseDY = 0;
+      stick.x = stick.y = 0;
+      lookX = lookY = 0;
+    },
+
+    // --- Til iPad-styringen ---
+    // Joysticket: x er højre/venstre, y er tilbage/frem (op på skærmen er minus)
+    setStick(x, y) {
+      stick.x = x;
+      stick.y = y;
+    },
+    // Kig rundt (i pixels, som fingeren er flyttet)
+    look(dx, dy) {
+      lookX += dx * CONFIG.touch.lookSpeed;
+      lookY += dy * CONFIG.touch.lookSpeed;
+    },
+    // Som at trykke på en tast (fx 'KeyE')
+    press(code) {
+      pressed.add(code);
     },
 
     update(dt, active) {
       if (active) {
-        yaw -= mouseDX * cfg.mouseSensitivity;
-        pitch -= mouseDY * cfg.mouseSensitivity;
+        yaw -= mouseDX * cfg.mouseSensitivity + lookX;
+        pitch -= mouseDY * cfg.mouseSensitivity + lookY;
         pitch = Math.max(-1.45, Math.min(1.45, pitch));
 
         const fx = -Math.sin(yaw);
@@ -99,9 +122,21 @@
         if (down.has('KeyS') || down.has('ArrowDown')) { mx -= fx; mz -= fz; }
         if (down.has('KeyD') || down.has('ArrowRight')) { mx -= fz; mz += fx; }
         if (down.has('KeyA') || down.has('ArrowLeft')) { mx += fz; mz -= fx; }
-        const len = Math.hypot(mx, mz);
+        let len = Math.hypot(mx, mz);
+        let speed = down.has('ShiftLeft') || down.has('ShiftRight') ? cfg.runSpeed : cfg.walkSpeed;
+
+        // Joysticket på iPad: jo længere man trækker, jo hurtigere går man
+        const push = Math.min(1, Math.hypot(stick.x, stick.y));
+        if (len === 0 && push > 0.15) {
+          const ahead = -stick.y;
+          const side = stick.x;
+          mx = fx * ahead - fz * side;
+          mz = fz * ahead + fx * side;
+          len = Math.hypot(mx, mz);
+          speed = push >= CONFIG.touch.runAt ? cfg.runSpeed : cfg.walkSpeed * Math.min(1, push / 0.6);
+        }
+
         if (len > 0) {
-          const speed = down.has('ShiftLeft') || down.has('ShiftRight') ? cfg.runSpeed : cfg.walkSpeed;
           pos.x += (mx / len) * speed * dt;
           pos.z += (mz / len) * speed * dt;
           V.pushOut(pos, 0.35);
@@ -119,6 +154,7 @@
         if (pressed.has('KeyE') || pressed.has('KeyR')) G.ui.render(true);
       }
       mouseDX = mouseDY = 0;
+      lookX = lookY = 0;
       pressed.clear();
 
       const bob = Math.abs(Math.sin(phase)) * 0.04;

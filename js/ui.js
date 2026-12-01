@@ -20,6 +20,14 @@
   const lastHtml = {};
   let playing = false;      // Om man er inde i spillet (ikke på start- eller pauseskærmen)
 
+  // Spiller man på en iPad (eller en anden skærm man trykker på)? Se js/touch.js
+  const touchMode = () => document.body.classList.contains('touch');
+
+  // Knapperne til iPad vises kun, mens man er inde i spillet
+  function showTouchButtons() {
+    document.body.classList.toggle('in-game', playing && !menu);
+  }
+
   function setHtml(el, html) {
     if (lastHtml[el.id] === html) return;
     lastHtml[el.id] = html;
@@ -45,10 +53,12 @@
     $('company-title').textContent = C.levels[G.companyLevel()].title;
 
     const goal = G.nextGoal();
+    // På iPad hedder E og R ✋ og ➕ (som knapperne)
+    const keyName = (text) => (touchMode() ? text.replace(/\b(tryk|med) E\b/g, '$1 ✋').replace(/\b(tryk|med) R\b/g, '$1 ➕') : text);
     const effects = s.effects.filter((e) => e.text).map((e) => `${e.text} (${days(e.days)})`);
     if (s.adDays > 0) effects.push(`📣 Reklame (${days(s.adDays)})`);
     setHtml($('goal'), (goal
-      ? `<div class="goal-title">🎯 ${goal.text}</div><div class="tip">💡 ${goal.tip}</div><div class="reward">Belønning: ${G.fmt(goal.reward)}</div>`
+      ? `<div class="goal-title">🎯 ${keyName(goal.text)}</div><div class="tip">💡 ${keyName(goal.tip)}</div><div class="reward">Belønning: ${G.fmt(goal.reward)}</div>`
       : '<div class="goal-title">👑 Alle mål er klaret!</div>')
       + (effects.length ? `<div class="effects">${effects.map((t) => `<div>${t}</div>`).join('')}</div>` : ''));
 
@@ -59,10 +69,21 @@
 
     const t = G.player.target;
     const p = playing && !menu && t?.prompt ? t.prompt() : null;
-    setHtml($('prompt'), p
-      ? `${p.title ? `<div class="p-title">${p.title}</div>` : ''}${p.e ? `<div><kbd>E</kbd> ${p.e}</div>` : ''}${p.r ? `<div><kbd>R</kbd> ${p.r}</div>` : ''}${p.text ? `<div class="muted">${p.text}</div>` : ''}`
-      : '');
-    $('prompt').classList.toggle('hidden', !p);
+    // På iPad står E og R på de store knapper i stedet for i teksten
+    const touch = touchMode();
+    const html = p
+      ? `${p.title ? `<div class="p-title">${p.title}</div>` : ''}${p.e && !touch ? `<div><kbd>E</kbd> ${p.e}</div>` : ''}${p.r && !touch ? `<div><kbd>R</kbd> ${p.r}</div>` : ''}${p.text ? `<div class="muted">${p.text}</div>` : ''}`
+      : '';
+    setHtml($('prompt'), html);
+    $('prompt').classList.toggle('hidden', !html);
+
+    showTouchButtons();
+    if (touch) {
+      setHtml($('touch-e'), `✋ ${p?.e ?? ''}`);
+      $('touch-e').classList.toggle('dim', !p?.e);
+      setHtml($('touch-r'), `➕ ${p?.r ?? ''}`);
+      $('touch-r').classList.toggle('hidden', !p?.r);
+    }
   }
 
   // --- Menuerne ---
@@ -378,7 +399,9 @@
     $('screen').classList.add('hidden');
     playing = true;
     G.player.clearKeys();
-    if (testMode) return;
+    showTouchButtons();
+    // På en iPad er der ingen mus at låse
+    if (testMode || touchMode()) return;
     try {
       const p = canvas().requestPointerLock();
       p?.catch?.(() => {});
@@ -391,20 +414,28 @@
   function showScreen(isPause) {
     paused = isPause;
     playing = false;
+    showTouchButtons();
     const s = G.state;
     $('screen').classList.remove('hidden');
     setHtml($('screen-box'), `
       <h1>🏭 Fra værksted til imperium</h1>
       ${paused ? '<p class="big-text">⏸️ Pause</p>' : `<p class="big-text">${s.seenIntro ? 'Velkommen tilbage!' : 'Du har fået dit eget lille værksted!'}</p>
         <p>Lav ting på maskinerne, stil dem på hylderne i butikken, og sælg dem til kunderne. Tjen penge, køb flere maskiner, ansæt hjælpere og byg et <b>imperium</b>! 👑</p>`}
-      <div class="keys">
+      ${touchMode() ? `<div class="keys">
+        <div>🕹️ Venstre side: gå</div>
+        <div>👆 Træk i højre side: kig rundt</div>
+        <div>🏃 Træk joysticket helt ud: løb</div>
+        <div>✋ Tag, læg, brug</div>
+        <div>➕ Køb mere / mere info</div>
+        <div>⏸️ Pause</div>
+      </div>` : `<div class="keys">
         <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Gå</div>
         <div>🖱️ Kig rundt</div>
         <div><kbd>Shift</kbd> Løb</div>
         <div><kbd>E</kbd> Tag, læg, brug</div>
         <div><kbd>R</kbd> Køb mere / mere info</div>
         <div><kbd>Esc</kbd> Pause</div>
-      </div>
+      </div>`}
       <div class="options">${btn(paused ? '▶ Fortsæt' : '▶ Spil!', 'play', '', { cls: 'green huge' })}</div>
       <p class="muted" style="margin-top:16px">👤 Nu spiller: <b>${G.saves.active.name}</b></p>
       <div class="row center">
@@ -463,6 +494,12 @@
       canvas().addEventListener('click', () => {
         if (playing && !menu && !document.pointerLockElement && !testMode) lockMouse();
       });
+      // Skifter man til en anden app på iPad'en, gemmes spillet, og det holder pause
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden || G.resetting) return;
+        G.save();
+        if (playing && !menu) showScreen(true);
+      });
       document.addEventListener('pointerlockchange', () => {
         if (!document.pointerLockElement && playing && !menu && !G.state.pendingChoice) {
           G.save();
@@ -486,6 +523,7 @@
       else menu = { kind, arg };
       $('menu').classList.remove('hidden');
       $('menu-body').scrollTop = 0;
+      showTouchButtons();
       if (document.pointerLockElement) document.exitPointerLock();
       lastHtml['menu-head'] = lastHtml['menu-body'] = null;
       renderMenu(true);
@@ -553,6 +591,13 @@
         document.body.appendChild(el);
         setTimeout(() => el.remove(), 2500);
       }
+    },
+
+    // Pause-knappen på iPad
+    pause() {
+      if (!playing || menu) return;
+      G.save();
+      showScreen(true);
     },
 
     // Til test i et browservindue, hvor musen ikke kan låses
